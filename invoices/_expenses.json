@@ -19,6 +19,16 @@
       "amt": 100000,
       "inv": "inv_mwgeag1zpnn",
       "updated": 1794669072981
+    },
+    {
+      "id": "exp_mx1reaixpei",
+      "date": "2026-11-14",
+      "cat": "Marketing",
+      "desc": "Commission",
+      "payee": "100000",
+      "amt": 100000,
+      "inv": "inv_mwgeag1zpnn",
+      "updated": 1795951909833
     }
   ],
   "deleted": {

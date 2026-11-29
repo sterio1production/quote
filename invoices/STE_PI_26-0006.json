@@ -1,0 +1,62 @@
+{
+  "id": "inv_mx1lkkjkyjq",
+  "type": "proforma",
+  "status": "paid",
+  "date": "2026-11-29",
+  "ref": "STE/PI/26-0006",
+  "dueDate": "",
+  "efris": "",
+  "againstRef": "",
+  "client": "IUIU SUMMIT",
+  "address": "KIBULI",
+  "event": "",
+  "venue": "IUIU ",
+  "dateFrom": "2026-11-29",
+  "dateTo": "2026-11-29",
+  "timeFrom": "",
+  "timeTo": "",
+  "contact": "Mr. Robert",
+  "items": [
+    {
+      "d": "PA SOUND SYSTEM",
+      "q": 1,
+      "days": 1,
+      "p": 500000
+    },
+    {
+      "d": "WIRELESS MICROPHONES",
+      "q": 3,
+      "days": 1,
+      "p": 0
+    },
+    {
+      "d": "Table Microphones",
+      "q": 4,
+      "days": 1,
+      "p": 0
+    },
+    {
+      "d": "TOPS ",
+      "q": 6,
+      "days": 1,
+      "p": 0
+    },
+    {
+      "d": "Single BASS",
+      "q": 3,
+      "days": 1,
+      "p": 0
+    }
+  ],
+  "payments": [],
+  "discount": 0,
+  "vat": 0,
+  "vatRate": 18,
+  "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\n",
+  "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\n",
+  "created": 1795942125056,
+  "updated": 1795942398421,
+  "clientId": "",
+  "paidDate": "2026-11-29",
+  "file": "STE_PI_26-0006.json"
+}

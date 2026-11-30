@@ -29,6 +29,16 @@
       "amt": 100000,
       "inv": "inv_mwgeag1zpnn",
       "updated": 1795951909833
+    },
+    {
+      "id": "exp_mx3aa766wnt",
+      "date": "2026-11-29",
+      "cat": "Transport",
+      "desc": "",
+      "payee": "",
+      "amt": 120000,
+      "inv": "",
+      "updated": 1796044097742
     }
   ],
   "deleted": {

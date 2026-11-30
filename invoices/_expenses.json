@@ -47,8 +47,18 @@
       "desc": "MICROPHONES",
       "payee": "",
       "amt": 50000,
-      "inv": "",
-      "updated": 1796044325973
+      "inv": "inv_mx1lkkjkyjq",
+      "updated": 1796044378588
+    },
+    {
+      "id": "exp_mx3ai4mcju2",
+      "date": "2026-11-30",
+      "cat": "Labor / crew",
+      "desc": "HELPER",
+      "payee": "",
+      "amt": 20000,
+      "inv": "inv_mx1lkkjkyjq",
+      "updated": 1796044467684
     }
   ],
   "deleted": {

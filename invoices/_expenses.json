@@ -34,11 +34,21 @@
       "id": "exp_mx3aa766wnt",
       "date": "2026-11-29",
       "cat": "Transport",
-      "desc": "IUIU",
+      "desc": "TO SITE AND FROM SITE",
       "payee": "",
       "amt": 120000,
       "inv": "inv_mx1lkkjkyjq",
-      "updated": 1796044201340
+      "updated": 1796044248972
+    },
+    {
+      "id": "exp_mx3af39x2e7",
+      "date": "2026-11-30",
+      "cat": "Equipment hire",
+      "desc": "MICROPHONES",
+      "payee": "",
+      "amt": 50000,
+      "inv": "",
+      "updated": 1796044325973
     }
   ],
   "deleted": {

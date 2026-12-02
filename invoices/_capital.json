@@ -7,9 +7,9 @@
       "owner": "Stephen Odongo",
       "form": "Cash",
       "amt": 18000000,
-      "ref": "",
+      "ref": "Equipment",
       "r": "",
-      "updated": 1796223287383
+      "updated": 1796223465199
     },
     {
       "id": "cap_mx6902tzsy9",
@@ -19,8 +19,8 @@
       "form": "Cash",
       "amt": 1050000,
       "ref": "Rent",
-      "r": "",
-      "updated": 1796223344471
+      "r": "STE/RCP/26-0001",
+      "updated": 1796223471530
     }
   ],
   "deleted": {}

@@ -1,4 +1,16 @@
 {
-  "capital": [],
+  "capital": [
+    {
+      "id": "cap_mx68yjm8k6r",
+      "date": "2026-10-30",
+      "kind": "capital",
+      "owner": "Stephen Odongo",
+      "form": "Cash",
+      "amt": 180000000,
+      "ref": "",
+      "r": "",
+      "updated": 1796223272912
+    }
+  ],
   "deleted": {}
 }

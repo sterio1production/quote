@@ -230,6 +230,7 @@ body.locked .topbar,body.locked main{display:none}
     <button data-view="editor">Editor</button>
     <button data-view="clients">Clients</button>
     <button data-view="expenses">Expenses</button>
+    <button data-view="capital">Capital</button>
     <button data-view="dashboard">Dashboard</button>
     <button data-view="reports">Reports</button>
     <button data-view="settings">Settings</button>
@@ -389,6 +390,34 @@ body.locked .topbar,body.locked main{display:none}
   <div id="expList"></div>
 </section>
 
+<!-- ================= CAPITAL ================= -->
+<section class="view" id="view-capital">
+  <div class="toolbar"><div><h2>Capital &amp; owners' equity</h2><p class="sub" style="margin:0">Record money the owners put into the company, owner loans and drawings. These are not income or expenses; they feed the balance sheet in Reports. Print a receipt or voucher for each entry.</p></div></div>
+  <div class="stats" id="capStats"></div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 id="kTitle">Record an entry</h3>
+    <div class="row r3">
+      <label class="f">Date <input type="date" id="kDate"></label>
+      <label class="f">Type <select id="kKind"><option value="capital">Capital invested by owner</option><option value="loan">Loan from owner</option><option value="repay">Repayment of owner loan</option><option value="draw">Owner drawing / dividend paid</option></select></label>
+      <label class="f">Amount (UGX) <input type="number" min="0" step="any" id="kAmt" placeholder="0"></label>
+    </div>
+    <div class="row r3">
+      <label class="f">Owner / investor <input id="kOwner" list="ownerList" autocomplete="off"></label>
+      <label class="f">Form <select id="kForm"></select></label>
+      <label class="f">Reference / note <input id="kRef" placeholder="Txn ID, cheque no., item description"></label>
+    </div>
+    <datalist id="ownerList"></datalist>
+    <div class="toolbar" style="margin:0"><button class="btn pri" id="kSave">Add entry</button><button class="btn" id="kCancel" style="display:none">Cancel edit</button></div>
+  </div>
+  <div class="toolbar">
+    <select id="kFilter" class="fld"><option value="">All types</option><option value="capital">Capital</option><option value="loan">Owner loans</option><option value="repay">Repayments</option><option value="draw">Drawings</option></select>
+    <label class="note">From <input type="date" id="kFrom" class="fld"></label><label class="note">To <input type="date" id="kTo" class="fld"></label>
+    <div class="grow"></div><button class="btn" id="btnCapCsv">Export CSV</button>
+  </div>
+  <div id="capList"></div>
+  <div class="card" style="margin-top:16px;overflow-x:auto"><h3>Equity by owner</h3><div id="capEq"></div></div>
+</section>
+
 <!-- ================= DASHBOARD ================= -->
 <section class="view" id="view-dashboard">
   <div class="toolbar">
@@ -424,6 +453,11 @@ body.locked .topbar,body.locked main{display:none}
         <p class="note" style="margin-top:-2px">Output VAT on tax invoices and credit notes dated in the period — for the URA filing.</p>
         <div id="rVat" style="overflow-x:auto"></div>
       </div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0">Balance sheet</h3><div class="grow"></div><button class="btn sm" id="btnBsCsv">CSV</button></div>
+        <p class="note" style="margin-top:-2px" id="bsNote"></p>
+        <div id="rBs"></div>
+      </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="card">
@@ -434,6 +468,11 @@ body.locked .topbar,body.locked main{display:none}
       <div class="card">
         <div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0">Payments received</h3><div class="grow"></div><button class="btn sm" id="btnPayCsv">CSV</button></div>
         <div id="rPays" style="overflow-x:auto;max-height:340px"></div>
+      </div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0">Receipts register</h3><div class="grow"></div><button class="btn sm" id="btnRcptCsv">CSV</button></div>
+        <p class="note" style="margin-top:-2px">Every receipt for the period. Print or reprint any of them.</p>
+        <div id="rRcpts" style="overflow-x:auto;max-height:340px"></div>
       </div>
       <div class="card">
         <h3>Client statement</h3>
@@ -642,13 +681,14 @@ addEventListener("resize",fit);addEventListener("resize",fitSt);
 
 /* ================= views ================= */
 function show(view){
-  if(["settings","expenses","dashboard","reports"].includes(view)&&(!session||session.role!=="admin")){toast("This section is for the admin only","err");view="library"}
+  if(["settings","expenses","capital","dashboard","reports"].includes(view)&&(!session||session.role!=="admin")){toast("This section is for the admin only","err");view="library"}
   $$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+view));
   $$(".topbar nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===view));
   if(view==="library")renderLibrary();
   if(view==="editor"){ if(!cur){const k=Object.values(invoices).sort((a,b)=>b.updated-a.updated)[0];cur=k?JSON.parse(JSON.stringify(k)):null;if(!cur){openInvoice(null);return}} fillForm(); renderPreview(); }
   if(view==="settings")fillSettings();
   if(view==="expenses"){fillExpSelects();resetExpForm();renderExpenses()}
+  if(view==="capital"){fillCapForm();resetCapForm();renderCapital()}
   if(view==="dashboard")renderDashboard();
   if(view==="clients"){fillClientList();renderClients()}
   if(view==="reports"){initReports();renderReports()}
@@ -883,13 +923,14 @@ async function importFiles(files){
       }
       if(Array.isArray(data.clients))clientStore.merge({clients:data.clients,deleted:data.clients_deleted||{}});
       if(Array.isArray(data.catalog))catalogStore.merge({catalog:data.catalog,deleted:data.catalog_deleted||{}});
+      if(Array.isArray(data.capital))capitalStore.merge({capital:data.capital,deleted:data.capital_deleted||data.deleted||{}});
     }catch(e){skipped++}
   }
   persist();renderLibrary();toast(`Import: ${added} new, ${updated} updated, ${skipped} skipped`+(expAdded?`, ${expAdded} expenses`:""));
 }
 $("#btnExport").onclick=()=>{
   const s=JSON.parse(JSON.stringify(settings));s.gh.token="";
-  download("stereo1-backup-"+todayISO()+".json",JSON.stringify({exported:new Date().toISOString(),settings:s,invoices:Object.values(invoices),expenses:Object.values(expenses),deleted:expDel,clients:clientStore.all(),clients_deleted:clientStore.del,catalog:catalogStore.all(),catalog_deleted:catalogStore.del},null,2));
+  download("stereo1-backup-"+todayISO()+".json",JSON.stringify({exported:new Date().toISOString(),settings:s,invoices:Object.values(invoices),expenses:Object.values(expenses),deleted:expDel,clients:clientStore.all(),clients_deleted:clientStore.del,catalog:catalogStore.all(),catalog_deleted:catalogStore.del,capital:capitalStore.all(),capital_deleted:capitalStore.del},null,2));
 };
 
 /* ================= GitHub ================= */
@@ -939,6 +980,7 @@ async function ghSyncAll(){
   await ghPushExp();
   await ghPushStore(clientStore,ghFolderPath()+"_clients.json","Update clients");
   await ghPushStore(catalogStore,ghFolderPath()+"_catalog.json","Update price list");
+  await ghPushStore(capitalStore,ghFolderPath()+"_capital.json","Update capital");
   persist();return {pulled,pushed};
 }
 $("#btnSync").onclick=async()=>{
@@ -992,13 +1034,13 @@ async function syncExp(){
   if(folderHandle){
     try{
       await saveFolderExp();
-      for(const [store,name] of [[clientStore,"_clients.json"],[catalogStore,"_catalog.json"]]){
+      for(const [store,name] of [[clientStore,"_clients.json"],[catalogStore,"_catalog.json"],[capitalStore,"_capital.json"]]){
         const fh=await folderHandle.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(store.json());await w.close();
       }
     }catch(e){toast("PC folder: "+e.message,"err")}
   }
   if(ghReady()&&settings.gh.auto){
-    for(const [fn,label] of [[ghPushExp,"expenses"],[()=>ghPushStore(clientStore,ghFolderPath()+"_clients.json","Update clients"),"clients"],[()=>ghPushStore(catalogStore,ghFolderPath()+"_catalog.json","Update price list"),"price list"]]){
+    for(const [fn,label] of [[ghPushExp,"expenses"],[()=>ghPushStore(clientStore,ghFolderPath()+"_clients.json","Update clients"),"clients"],[()=>ghPushStore(catalogStore,ghFolderPath()+"_catalog.json","Update price list"),"price list"],[()=>ghPushStore(capitalStore,ghFolderPath()+"_capital.json","Update capital"),"capital"]]){
       try{await fn()}catch(e){toast("GitHub ("+label+"): "+e.message,"err")}
     }
   }
@@ -1075,7 +1117,7 @@ function makeStore(key,arrKey){
     }
   };
 }
-const clientStore=makeStore("s1_clients","clients"),catalogStore=makeStore("s1_catalog","catalog");
+const clientStore=makeStore("s1_clients","clients"),catalogStore=makeStore("s1_catalog","catalog"),capitalStore=makeStore("s1_capital","capital");
 const DEFAULT_SERVICES=["PA SOUND SYSTEM","LINE ARRAY SPEAKERS","DIGITAL MIXER","WIRELESS MICROPHONES","MOVING HEAD LIGHTS","STAGE LIGHTING","STAGE 8M X 6M","DJ SET (CONSOLE & DJ)","LIVE BAND BACKLINE","LIVE STREAM AUDIO","SOUND ENGINEER","GENERATOR"];
 let editingClient=null;
 function fillClientList(){
@@ -1192,7 +1234,9 @@ function renderDashboard(){
     <div class="stat"><b>UGX ${money(expTotal)}</b><span>Total expenses</span><small>UGX ${money(labor)} labor · UGX ${money(expTotal-labor)} other</small></div>
     <div class="stat"><b>UGX ${money(invoiced)}</b><span>Invoiced in period (excl. VAT)</span><small>Sent and paid invoices</small></div>
     <div class="stat"><b>UGX ${money(out)}</b><span>Still owed by clients</span><small>Balance on sent invoices, all dates</small></div>
-    <div class="stat"><b>UGX ${money(recVat)}</b><span>VAT collected</span><small>Set aside for the tax authority</small></div>`;
+    <div class="stat"><b>UGX ${money(recVat)}</b><span>VAT collected</span><small>Set aside for the tax authority</small></div>
+    <div class="stat"><b>UGX ${money(books().cap)}</b><span>Capital invested by owners</span><small>All time, not counted as income</small></div>
+    <div class="stat"><b class="${books().cash<0?"neg":""}">UGX ${money(books().cash)}</b><span>Cash on hand</span><small>All time: capital + receipts − expenses − drawings</small></div>`;
   // months
   const keys=Object.keys(months).sort().slice(-12),mx=Math.max(1,...keys.map(k=>Math.max(months[k].rev,months[k].exp)));
   $("#dMonths").innerHTML=keys.length?keys.map(k=>{const m=months[k],[y,mo]=k.split("-");
@@ -1279,6 +1323,119 @@ function renderReceipt(inv,p){
   <div class="p-sec" style="padding-top:6mm"><div class="p-stampzone">${settings.stamp?`<img class="p-stampimg" src="${settings.stamp}" alt="">`:""}<span class="p-stamp paid">RECEIVED</span></div></div>
   <div class="p-spacer"></div>
   <div class="p-foot"><span>Received with thanks. The balance on invoice ${esc(inv.ref)} remains due as per its terms.</span><span>${esc(s.name)}</span></div>`;
+}
+
+
+/* ================= capital, owners' equity & balance sheet ================= */
+const KIND={capital:"Capital invested",loan:"Owner loan",repay:"Loan repayment",draw:"Drawing"};
+const FORMS=["Cash","Bank transfer","Mobile money","Cheque","Equipment (agreed value)"];
+const inKind=k=>k==="capital"||k==="loan", isEquip=e=>/^Equipment/.test(e.form||"");
+let editingCap=null;
+function capSum(kind,asAt,flt){return capitalStore.all().filter(e=>e.kind===kind&&(!asAt||(e.date||"")<=asAt)&&(!flt||flt(e))).reduce((s,e)=>s+e.amt,0)}
+function books(asAt){
+  asAt=asAt||todayISO();let rec=0,recVat=0,ar=0,arVat=0;
+  Object.values(invoices).forEach(i=>{
+    if(i.status==="cancelled")return;
+    const c=calc(i),f=c.due>0?c.total/c.due:1;
+    if(i.type==="credit"){if(i.status==="sent"&&(i.date||"")<=asAt){ar-=c.due;arVat-=c.vat}return}
+    let got=0;receipts(i).forEach(r=>{if(r.d<=asAt){rec+=r.a;recVat+=r.a*(1-f);got+=r.a}});
+    if(i.status==="sent"&&(i.date||"")<=asAt){const o=Math.max(0,c.due-got);ar+=o;arVat+=o*(1-f)}
+  });
+  const exp=Object.values(expenses).filter(e=>(e.date||"")<=asAt).reduce((s,e)=>s+e.amt,0);
+  const capCash=capSum("capital",asAt,e=>!isEquip(e)),capEq=capSum("capital",asAt,isEquip),cap=capCash+capEq;
+  const loanIn=capSum("loan",asAt),loan=loanIn-capSum("repay",asAt),draw=capSum("draw",asAt);
+  const cash=capCash+loan-draw+rec-exp,profit=rec-recVat-exp+ar-arVat,vat=recVat+arVat;
+  return {asAt,rec,recVat,ar,arVat,exp,cap,capCash,capEq,loan,draw,cash,profit,vat,assets:cash+capEq+ar,le:vat+loan+cap-draw+profit};
+}
+function bsRows(asAt){const b=books(asAt);return [["ASSETS",""],["Cash & bank (money on hand)",b.cash],["Equipment contributed by owners",b.capEq],["Owed by clients (receivables, incl. VAT)",b.ar],["TOTAL ASSETS",b.assets],
+  ["LIABILITIES",""],["VAT owed to the tax authority",b.vat],["Owner loans outstanding",b.loan],["TOTAL LIABILITIES",b.vat+b.loan],
+  ["OWNERS' EQUITY",""],["Capital invested",b.cap],["Less: drawings / dividends",-b.draw],["Retained profit (invoiced, incl. amounts still owed)",b.profit],["TOTAL EQUITY",b.cap-b.draw+b.profit],["TOTAL LIABILITIES + EQUITY",b.le]]}
+function renderBS(){
+  const at=$("#rTo").value||todayISO();
+  $("#bsNote").textContent="Position as at "+fmtDate(at)+". VAT paid over to URA is not recorded in this system, so VAT owed is the total collected/invoiced to date.";
+  $("#rBs").innerHTML=`<table class="list"><tbody>`+bsRows(at).map(([l,v])=>{
+    if(v==="")return `<tr><td colspan="2" style="background:#f7f8fb;font-weight:700;font-size:12px;color:var(--muted)">${esc(l)}</td></tr>`;
+    const st=/^TOTAL/.test(l);return `<tr><td>${st?`<b>${esc(l)}</b>`:esc(l)}</td><td class="num${st?" balcell":""}">${money(v)}</td></tr>`}).join("")+`</tbody></table>`;
+}
+$("#btnBsCsv").onclick=()=>downloadCsv("balance-sheet-"+($("#rTo").value||todayISO())+".csv",bsRows($("#rTo").value||todayISO()));
+/* receipts register (invoice payments + capital) */
+function rcptRows(from,to){
+  const out=[];
+  Object.values(invoices).filter(i=>i.status!=="cancelled"&&i.type!=="credit").forEach(i=>(i.payments||[]).forEach((p,k)=>{
+    if(+p.a>0&&inRange(p.dt||i.date,from,to))out.push({d:p.dt||i.date,no:p.r||"",who:i.client,why:i.ref,amt:+p.a,inv:i.id,k});}));
+  capitalStore.all().filter(e=>inRange(e.date,from,to)).forEach(e=>out.push({d:e.date,no:e.r||"",who:e.owner,why:KIND[e.kind],amt:inKind(e.kind)?e.amt:-e.amt,cap:e.id}));
+  return out.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+}
+function renderRcptRegister(){
+  const rows=rcptRows($("#rFrom").value,$("#rTo").value);
+  $("#rRcpts").innerHTML=rows.length?`<table class="list"><thead><tr><th>Date</th><th>Receipt no.</th><th>From / to</th><th class="hide-sm">For</th><th class="num">Amount</th><th></th></tr></thead><tbody>`+rows.map((r,n)=>`<tr><td>${fmtDate(r.d)}</td><td>${esc(r.no)||'<span class="where">not issued</span>'}</td><td>${esc(r.who)}</td><td class="hide-sm">${esc(r.why)}</td><td class="num">${money(r.amt)}</td><td><button class="btn sm" data-rr="${n}">${r.no?"Reprint":"Create & print"}</button></td></tr>`).join("")+`</tbody></table>`:`<div class="note">No receipts in this period.</div>`;
+  $$("[data-rr]").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.rr];
+    if(r.cap)printCapDoc(r.cap);else{const inv=(cur&&cur.id===r.inv)?cur:invoices[r.inv];printReceipt(inv,r.k);persist()}
+    renderRcptRegister()});
+}
+$("#btnRcptCsv").onclick=()=>downloadCsv("receipts-"+todayISO()+".csv",[["Date","Receipt no.","From / to","For","Amount (UGX)"],...rcptRows($("#rFrom").value,$("#rTo").value).map(r=>[r.d,r.no,r.who,r.why,r.amt])]);
+/* capital entries */
+function fillCapForm(){
+  $("#kForm").innerHTML=FORMS.map(f=>`<option>${esc(f)}</option>`).join("");
+  $("#ownerList").innerHTML=[...new Set(capitalStore.all().map(e=>e.owner).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("");
+}
+function resetCapForm(){editingCap=null;$("#kDate").value=todayISO();$("#kKind").value="capital";$("#kAmt").value="";$("#kOwner").value="";$("#kForm").value=FORMS[0];$("#kRef").value="";
+  $("#kTitle").textContent="Record an entry";$("#kSave").textContent="Add entry";$("#kCancel").style.display="none"}
+$("#kCancel").onclick=resetCapForm;
+$("#kSave").onclick=()=>{
+  const amt=+$("#kAmt").value,owner=$("#kOwner").value.trim();
+  if(!owner){toast("Enter the owner / investor name","err");return}
+  if(!(amt>0)){toast("Enter an amount greater than 0","err");return}
+  const old=editingCap&&capitalStore.get(editingCap),id=editingCap||"cap_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  capitalStore.put({id,date:$("#kDate").value||todayISO(),kind:$("#kKind").value,owner,form:$("#kForm").value,amt,ref:$("#kRef").value.trim(),r:old?old.r:"",updated:Date.now()});
+  syncExp();toast(old?"Entry updated":"Entry added — use Receipt to print it");fillCapForm();resetCapForm();renderCapital();
+};
+function renderCapital(){
+  const f=$("#kFilter").value,from=$("#kFrom").value,to=$("#kTo").value,B=books();
+  $("#capStats").innerHTML=`<div class="stat"><b>UGX ${money(B.cap)}</b><span>Capital invested</span><small>UGX ${money(B.capEq)} of it in equipment</small></div><div class="stat"><b>UGX ${money(B.loan)}</b><span>Owner loans outstanding</span></div><div class="stat"><b>UGX ${money(B.draw)}</b><span>Drawings / dividends paid</span></div><div class="stat"><b>UGX ${money(B.cap-B.draw)}</b><span>Owners' net contribution</span></div>`;
+  const all=capitalStore.all(),list=all.filter(e=>(!f||e.kind===f)&&inRange(e.date,from,to)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.updated-a.updated);
+  $("#capList").innerHTML=list.length?`<table class="list"><thead><tr><th>Date</th><th>Type</th><th>Owner</th><th class="hide-sm">Form</th><th class="hide-sm">Reference</th><th>Receipt</th><th class="num">Amount (UGX)</th><th></th></tr></thead><tbody>`+
+    list.map(e=>`<tr><td>${fmtDate(e.date)}</td><td><span class="badge${inKind(e.kind)?" sent":""}">${KIND[e.kind]}</span></td><td>${esc(e.owner)}</td><td class="hide-sm">${esc(e.form)}</td><td class="hide-sm where">${esc(e.ref)}</td><td class="where">${esc(e.r)||"—"}</td><td class="num"><b>${money(e.amt)}</b></td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn sm" data-kp="${e.id}">${inKind(e.kind)?"Receipt":"Voucher"}</button> <button class="btn sm" data-ke="${e.id}">Edit</button> <button class="btn sm danger" data-kd="${e.id}">Delete</button></td></tr>`).join("")+`</tbody></table>`
+    :`<div class="empty">${all.length?"No entries match these filters.":"No capital recorded yet. Add the first owner contribution above."}</div>`;
+  const by={};all.forEach(e=>{const o=by[e.owner]=by[e.owner]||{c:0,l:0,d:0},a=e.amt;if(e.kind==="capital")o.c+=a;else if(e.kind==="loan")o.l+=a;else if(e.kind==="repay")o.l-=a;else o.d+=a});
+  const ks=Object.keys(by).sort(),T=ks.reduce((t,k)=>({c:t.c+by[k].c,l:t.l+by[k].l,d:t.d+by[k].d}),{c:0,l:0,d:0});
+  $("#capEq").innerHTML=ks.length?`<table class="list"><thead><tr><th>Owner</th><th class="num">Capital</th><th class="num">Loans (net)</th><th class="num">Drawings</th><th class="num">Net equity</th><th class="num">Share of capital</th></tr></thead><tbody>`+ks.map(k=>`<tr><td><b>${esc(k)}</b></td><td class="num">${money(by[k].c)}</td><td class="num">${money(by[k].l)}</td><td class="num">${money(by[k].d)}</td><td class="num balcell">${money(by[k].c-by[k].d)}</td><td class="num">${T.c?Math.round(by[k].c/T.c*1000)/10:0}%</td></tr>`).join("")+`<tr><td><b>Total</b></td><td class="num"><b>${money(T.c)}</b></td><td class="num"><b>${money(T.l)}</b></td><td class="num"><b>${money(T.d)}</b></td><td class="num balcell">${money(T.c-T.d)}</td><td></td></tr></tbody></table>`:`<div class="note">—</div>`;
+  $$("[data-kp]").forEach(b=>b.onclick=()=>printCapDoc(b.dataset.kp));
+  $$("[data-ke]").forEach(b=>b.onclick=()=>{const e=capitalStore.get(b.dataset.ke);editingCap=e.id;$("#kDate").value=e.date||"";$("#kKind").value=e.kind;$("#kAmt").value=e.amt;$("#kOwner").value=e.owner||"";$("#kForm").value=e.form;$("#kRef").value=e.ref||"";
+    $("#kTitle").textContent="Edit entry";$("#kSave").textContent="Save changes";$("#kCancel").style.display="";scrollTo(0,0)});
+  $$("[data-kd]").forEach(b=>b.onclick=()=>{const e=capitalStore.get(b.dataset.kd);if(!confirm(`Delete this entry?\n\n${KIND[e.kind]} – ${e.owner} – UGX ${money(e.amt)}${e.r?"\n(Receipt "+e.r+" was already issued.)":""}`))return;
+    capitalStore.remove(e.id);if(editingCap===e.id)resetCapForm();syncExp();renderCapital()});
+}
+["#kFilter","#kFrom","#kTo"].forEach(id=>{$(id).addEventListener("input",renderCapital);$(id).addEventListener("change",renderCapital)});
+$("#btnCapCsv").onclick=()=>downloadCsv("capital-"+todayISO()+".csv",[["Date","Type","Owner","Form","Reference","Receipt no.","Amount (UGX)"],...capitalStore.all().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>[e.date,KIND[e.kind],e.owner,e.form,e.ref,e.r,e.amt])]);
+function printCapDoc(id){
+  const e=capitalStore.get(id);if(!e)return;
+  if(!e.r){e.r=makeRcptNo();e.updated=Date.now();capitalStore.put(e);syncExp()}
+  printDoc(renderCapDoc(e));
+}
+function renderCapDoc(e){
+  const s=settings,inn=inKind(e.kind),total=capSum(e.kind,"",x=>x.owner===e.owner);
+  const from=[`<b>${esc(s.name)}</b>`,...String(s.address).split("\n").filter(Boolean).map(esc),s.tel&&"Tel: "+esc(s.tel),s.email&&esc(s.email),s.tin&&"TIN: "+esc(s.tin)].filter(Boolean).join("<br>");
+  const sig=t=>`<div style="width:44%;border-top:1px solid #222;padding-top:4px;font-size:12px">${t}</div>`;
+  return `
+  <div class="p-band"><img src="${logoSrc()}" alt="${esc(s.name)}"><h1>${inn?"CAPITAL<br>RECEIPT":"PAYMENT<br>VOUCHER"}</h1></div>
+  <div class="p-top"><div class="p-from">${from}</div><div class="p-meta">
+    <div><span class="k">${inn?"Receipt":"Voucher"} no:</span><span class="v strong">${esc(e.r)}</span></div>
+    <div><span class="k">Date:</span><span class="v">${fmtDate(e.date)}</span></div>
+    <div><span class="k">${inn?"Received from:":"Paid to:"}</span><span class="v strong">${esc(e.owner)}</span></div>
+    <div><span class="k">Being:</span><span class="v">${KIND[e.kind]}${e.ref?" – "+esc(e.ref):""}</span></div>
+    <div><span class="k">Form:</span><span class="v">${esc(e.form)}</span></div>
+  </div></div>
+  <div class="p-body">
+    <table class="p-items"><thead><tr><th>DESCRIPTION</th><th>AMOUNT (UGX)</th></tr></thead><tbody><tr><td style="text-align:left">${KIND[e.kind]} – ${esc(e.owner)}</td><td><b>${money(e.amt)}</b></td></tr></tbody></table>
+    <table class="p-tot"><tr class="due"><td>${inn?"AMOUNT RECEIVED":"AMOUNT PAID"}</td><td>${money(e.amt)}</td></tr><tr><td>TOTAL ${esc(KIND[e.kind]).toUpperCase()} (${esc(e.owner).toUpperCase()}) TO DATE</td><td>${money(total)}</td></tr></table>
+    <div class="p-sec" style="padding-left:0"><h4>AMOUNT IN WORDS</h4><div class="l">${esc(ugxWords(e.amt))}</div></div>
+  </div>
+  <div class="p-sec" style="padding-top:6mm"><div class="p-stampzone">${s.stamp?`<img class="p-stampimg" src="${s.stamp}" alt="">`:""}<span class="p-stamp paid">${inn?"RECEIVED":"PAID"}</span></div></div>
+  <div style="display:flex;justify-content:space-between;padding:10mm 8mm 0">${sig("Owner's signature")}${sig("Authorised signature")}</div>
+  <div class="p-spacer"></div>
+  <div class="p-foot"><span>${inn?"Received with thanks. This is a record of owner funds and is not income.":"Recorded as an owner transaction, not a business expense."}</span><span>${esc(s.name)}</span></div>`;
 }
 
 /* ================= aging & client statements ================= */
@@ -1440,6 +1597,7 @@ function renderReports(){
   $("#rPays").innerHTML=prows.length?`<table class="list"><thead><tr><th>Date</th><th>Invoice</th><th class="hide-sm">Client</th><th>Method</th><th class="num">Amount (UGX)</th></tr></thead><tbody>`+
     prows.map(r=>`<tr><td>${fmtDate(r[0])}</td><td><b>${esc(r[1])}</b></td><td class="hide-sm">${esc(r[2])}</td><td>${esc(r[3]||"—")}</td><td class="num">${money(r[4])}</td></tr>`).join("")+`</tbody></table>`
     :`<div class="note">No payments were recorded in this period.</div>`;
+  renderBS();renderRcptRegister();
 }
 $("#btnAgingCsv").onclick=()=>downloadCsv("aged-receivables-"+todayISO()+".csv",agingTableData());
 $("#btnVatCsv").onclick=()=>downloadCsv("vat-report-"+($("#rFrom").value||"start")+"-to-"+($("#rTo").value||todayISO())+".csv",vatTableData($("#rFrom").value,$("#rTo").value));
@@ -1527,7 +1685,7 @@ function applySession(){
   $("#login").hidden=on;
   if(on){
     $("#who").innerHTML=`Signed in: <b>${esc(session.name)}</b>${session.role==="admin"?" (admin)":""}`;
-    $$(".topbar nav button").forEach(b=>{if(["settings","expenses","dashboard","reports"].includes(b.dataset.view))b.style.display=session.role==="admin"?"":"none"});
+    $$(".topbar nav button").forEach(b=>{if(["settings","expenses","capital","dashboard","reports"].includes(b.dataset.view))b.style.display=session.role==="admin"?"":"none"});
     $("#lu").value="";$("#lp").value="";$("#lerr").textContent="";
     fit&&setTimeout(fit,0);
   }else{ $("#lu").focus() }

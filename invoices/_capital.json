@@ -6,10 +6,21 @@
       "kind": "capital",
       "owner": "Stephen Odongo",
       "form": "Cash",
-      "amt": 180000000,
+      "amt": 18000000,
       "ref": "",
       "r": "",
-      "updated": 1796223272912
+      "updated": 1796223287383
+    },
+    {
+      "id": "cap_mx6902tzsy9",
+      "date": "2027-01-05",
+      "kind": "capital",
+      "owner": "Stephen Odongo",
+      "form": "Cash",
+      "amt": 1050000,
+      "ref": "Rent",
+      "r": "",
+      "updated": 1796223344471
     }
   ],
   "deleted": {}

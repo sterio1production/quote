@@ -59,6 +59,16 @@
       "amt": 20000,
       "inv": "inv_mx1lkkjkyjq",
       "updated": 1796044476244
+    },
+    {
+      "id": "exp_mx94mffzcsc",
+      "date": "2026-12-04",
+      "cat": "Rent / utilities",
+      "desc": "house rent",
+      "payee": "",
+      "amt": 350000,
+      "inv": "",
+      "updated": 1796397387695
     }
   ],
   "deleted": {

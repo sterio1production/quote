@@ -1,0 +1,36 @@
+{
+  "id": "inv_mx94x4uob8a",
+  "type": "proforma",
+  "status": "draft",
+  "date": "2026-12-04",
+  "ref": "STE/PI/26-0007",
+  "dueDate": "2026-12-05",
+  "efris": "",
+  "againstRef": "",
+  "client": "",
+  "address": "Kabira Country Club",
+  "event": "End of year Party",
+  "venue": "",
+  "dateFrom": "",
+  "dateTo": "",
+  "timeFrom": "",
+  "timeTo": "",
+  "contact": "",
+  "items": [
+    {
+      "d": "PA SOUND SYSTEM",
+      "q": 1,
+      "days": 1,
+      "p": 700000
+    }
+  ],
+  "payments": [],
+  "discount": 0,
+  "vat": 0,
+  "vatRate": 18,
+  "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
+  "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
+  "created": 1796397887184,
+  "updated": 1796397986610,
+  "file": "STE_PI_26-0007.json"
+}

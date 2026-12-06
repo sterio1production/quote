@@ -1,7 +1,7 @@
 {
   "id": "inv_mx94stenkbk",
   "type": "proforma",
-  "status": "draft",
+  "status": "sent",
   "date": "2026-12-04",
   "ref": "STE/PI/26-0006",
   "dueDate": "",
@@ -24,14 +24,21 @@
       "p": 500000
     }
   ],
-  "payments": [],
+  "payments": [
+    {
+      "l": "Down payment",
+      "a": 200000,
+      "dt": "2026-12-07",
+      "r": "STE/RCP/26-0002"
+    }
+  ],
   "discount": 0,
   "vat": 0,
   "vatRate": 18,
   "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
   "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
   "created": 1796397685727,
-  "updated": 1796562378074,
+  "updated": 1796594352647,
   "file": "STE_PI_26-0006_nkbk.json",
   "clientId": ""
 }

@@ -1,4 +1,19 @@
 {
-  "assets": [],
+  "assets": [
+    {
+      "id": "ast_mxce1sa9154",
+      "name": "NEXO 12\" TOPS",
+      "cat": "Sound equipment",
+      "date": "2026-12-07",
+      "cost": 750000,
+      "salv": 0,
+      "life": 5,
+      "src": "owner",
+      "sup": "",
+      "ref": "",
+      "disp": null,
+      "updated": 1796594619249
+    }
+  ],
   "deleted": {}
 }

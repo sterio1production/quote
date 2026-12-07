@@ -69,6 +69,16 @@
       "amt": 350000,
       "inv": "",
       "updated": 1796397387695
+    },
+    {
+      "id": "exp_mxdc81q5e61",
+      "date": "2026-12-07",
+      "cat": "Other",
+      "desc": "Business Name Registration",
+      "payee": "",
+      "amt": 76000,
+      "inv": "",
+      "updated": 1796652018365
     }
   ],
   "deleted": {

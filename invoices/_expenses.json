@@ -36,9 +36,9 @@
       "cat": "Transport",
       "desc": "CAR TO SITE AND FROM SITE",
       "payee": "",
-      "amt": 120000,
+      "amt": 122000,
       "inv": "inv_mx1lkkjkyjq",
-      "updated": 1796044554388
+      "updated": 1796652428708
     },
     {
       "id": "exp_mx3af39x2e7",
@@ -79,6 +79,16 @@
       "amt": 76000,
       "inv": "",
       "updated": 1796652018365
+    },
+    {
+      "id": "exp_mxdcmjdozbm",
+      "date": "2026-12-07",
+      "cat": "Marketing",
+      "desc": "COMMISSION",
+      "payee": "",
+      "amt": 100000,
+      "inv": "inv_mx94stenkbk",
+      "updated": 1796652694428
     }
   ],
   "deleted": {

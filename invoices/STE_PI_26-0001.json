@@ -1,0 +1,55 @@
+{
+  "id": "inv_mx2z8e4xte6",
+  "type": "proforma",
+  "status": "draft",
+  "date": "2026-11-30",
+  "ref": "STE/PI/26-0001",
+  "dueDate": "2026-11-30",
+  "efris": "",
+  "againstRef": "",
+  "client": "UCI DINNER",
+  "address": "",
+  "event": "",
+  "venue": "",
+  "dateFrom": "",
+  "dateTo": "",
+  "timeFrom": "",
+  "timeTo": "",
+  "contact": "",
+  "items": [
+    {
+      "d": "LED SCREEN 9x2 _3mtrs",
+      "q": 1,
+      "days": 1,
+      "p": 3000000
+    },
+    {
+      "d": "LIGHTING",
+      "q": 1,
+      "days": 1,
+      "p": 500000
+    },
+    {
+      "d": "LIVE FEED",
+      "q": 1,
+      "days": 1,
+      "p": 1200000
+    },
+    {
+      "d": "PA SOUND SYSTEM",
+      "q": 1,
+      "days": 1,
+      "p": 700000
+    }
+  ],
+  "payments": [],
+  "discount": 0,
+  "vat": 0,
+  "vatRate": 18,
+  "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\n",
+  "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\n",
+  "created": 1796025537681,
+  "updated": 1796026089576,
+  "clientId": "",
+  "file": "STE_PI_26-0001.json"
+}

@@ -89,6 +89,16 @@
       "amt": 100000,
       "inv": "inv_mx94stenkbk",
       "updated": 1796652694428
+    },
+    {
+      "id": "exp_mxebimnaurj",
+      "date": "2026-12-07",
+      "cat": "Repairs & maintenance",
+      "desc": "BASS WHEEL MAINTAINANCE",
+      "payee": "",
+      "amt": 53000,
+      "inv": "",
+      "updated": 1796711298598
     }
   ],
   "deleted": {

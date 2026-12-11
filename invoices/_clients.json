@@ -62,6 +62,20 @@
       "address": "KITINTALE",
       "contact": "MARK",
       "updated": 1796990556524
+    },
+    {
+      "id": "cli_mxixsmib6z2",
+      "name": "MARK CURIO 2",
+      "address": "BUNGA KAWUKU",
+      "contact": "MARK",
+      "updated": 1796990581235
+    },
+    {
+      "id": "cli_mxixtepkou1",
+      "name": "MARK CURIO 3",
+      "address": "ZAANA",
+      "contact": "MARK",
+      "updated": 1796990617784
     }
   ],
   "deleted": {}

@@ -9,7 +9,7 @@
   "againstRef": "",
   "client": "MARK 3",
   "address": "ZAANA",
-  "event": "",
+  "event": "PARTY",
   "venue": "ZAANA",
   "dateFrom": "",
   "dateTo": "",
@@ -31,7 +31,7 @@
   "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
   "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
   "created": 1796990183005,
-  "updated": 1796990262046,
+  "updated": 1796990507183,
   "clientId": "",
   "file": "STE_PI_26-0002.json"
 }

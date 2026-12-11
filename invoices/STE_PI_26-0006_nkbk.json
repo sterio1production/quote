@@ -7,7 +7,7 @@
   "dueDate": "2026-12-12",
   "efris": "",
   "againstRef": "",
-  "client": "MARK  CURIO",
+  "client": "MARK  CURIO 1",
   "address": "KITINTALE",
   "event": "",
   "venue": "KITINTALE",
@@ -38,7 +38,7 @@
   "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
   "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
   "created": 1796397685727,
-  "updated": 1796990384941,
+  "updated": 1796990551632,
   "file": "STE_PI_26-0006_nkbk.json",
   "clientId": ""
 }

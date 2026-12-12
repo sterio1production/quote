@@ -109,6 +109,16 @@
       "amt": 58850,
       "inv": "",
       "updated": 1796916458280
+    },
+    {
+      "id": "exp_mxkeyv9ue26",
+      "date": "2026-12-12",
+      "cat": "Transport",
+      "desc": "CAR TO SITE AND FROM",
+      "payee": "",
+      "amt": 103000,
+      "inv": "",
+      "updated": 1797079892178
     }
   ],
   "deleted": {

@@ -119,6 +119,16 @@
       "amt": 103000,
       "inv": "",
       "updated": 1797079892178
+    },
+    {
+      "id": "exp_mxp60tai4k0",
+      "date": "2026-12-15",
+      "cat": "Other",
+      "desc": "PAD LOCKs",
+      "payee": "",
+      "amt": 69000,
+      "inv": "",
+      "updated": 1797367197258
     }
   ],
   "deleted": {

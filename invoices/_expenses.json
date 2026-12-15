@@ -129,6 +129,16 @@
       "amt": 69000,
       "inv": "",
       "updated": 1797367197258
+    },
+    {
+      "id": "exp_mxp61r3epxj",
+      "date": "2026-12-15",
+      "cat": "Labor / crew",
+      "desc": "DJ",
+      "payee": "",
+      "amt": 110000,
+      "inv": "",
+      "updated": 1797367282466
     }
   ],
   "deleted": {

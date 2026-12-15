@@ -1,0 +1,37 @@
+{
+  "id": "inv_mxp645a3mnz",
+  "type": "proforma",
+  "status": "draft",
+  "date": "2026-12-15",
+  "ref": "STE/PI/26-0004",
+  "dueDate": "",
+  "efris": "",
+  "againstRef": "",
+  "client": "LOTTARY CLUB",
+  "address": "Vegas",
+  "event": "",
+  "venue": "Vegas",
+  "dateFrom": "2026-12-19",
+  "dateTo": "2026-12-19",
+  "timeFrom": "",
+  "timeTo": "",
+  "contact": "",
+  "items": [
+    {
+      "d": "PA SOUND SYSTEM",
+      "q": 1,
+      "days": 1,
+      "p": 700000
+    }
+  ],
+  "payments": [],
+  "discount": 0,
+  "vat": 0,
+  "vatRate": 18,
+  "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
+  "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
+  "created": 1797367352763,
+  "updated": 1797367542314,
+  "clientId": "",
+  "file": "STE_PI_26-0004_3mnz.json"
+}

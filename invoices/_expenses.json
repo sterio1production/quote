@@ -139,6 +139,16 @@
       "amt": 110000,
       "inv": "",
       "updated": 1797367282466
+    },
+    {
+      "id": "exp_mxq9c1zkvvl",
+      "date": "2026-12-16",
+      "cat": "Repairs & maintenance",
+      "desc": "Bass Coil Repair",
+      "payee": "",
+      "amt": 60500,
+      "inv": "",
+      "updated": 1797433226768
     }
   ],
   "deleted": {

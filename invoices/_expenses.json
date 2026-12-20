@@ -149,6 +149,16 @@
       "amt": 60500,
       "inv": "",
       "updated": 1797433226768
+    },
+    {
+      "id": "exp_mxvob4hdjyc",
+      "date": "2026-12-20",
+      "cat": "Other",
+      "desc": "COMMISION",
+      "payee": "",
+      "amt": 50000,
+      "inv": "inv_mxp645a3mnz",
+      "updated": 1797760708465
     }
   ],
   "deleted": {

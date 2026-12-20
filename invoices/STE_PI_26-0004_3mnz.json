@@ -27,8 +27,9 @@
   "payments": [
     {
       "l": "Down payment",
-      "a": 150000,
-      "dt": "2026-12-16"
+      "a": 450000,
+      "dt": "2026-12-16",
+      "r": "STE/RCP/26-0003"
     }
   ],
   "discount": 0,
@@ -37,7 +38,7 @@
   "terms": "Accounts are due on demand.\nAll payments made to STEREO 1 PRODUCTION.\nEvent service delivery only after issuance of an LPO from the client.\nInvoice must be paid within 7 days after tax invoicing.",
   "notes": "Payments to be made to:\nAccount Name: Stereo 1 Production (UGX).\nBank: [bank and branch].\nAccount No: [account number]",
   "created": 1797367352763,
-  "updated": 1797760314607,
+  "updated": 1797807944249,
   "clientId": "",
   "file": "STE_PI_26-0004_3mnz.json",
   "paidDate": "2026-12-20"

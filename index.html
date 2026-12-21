@@ -207,6 +207,18 @@ body.locked .topbar,body.locked main{display:none}
 .cat-row{display:grid;grid-template-columns:1fr 90px 130px auto 26px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eef0f4}
 .cat-row input{padding:6px 8px;border:1px solid #cdd2db;border-radius:6px;min-width:0;background:#fff}
 @media (max-width:900px){.pw{grid-template-columns:1fr 1fr;gap:4px}}
+
+[data-theme=dark]{--ink:#e8eaf0;--ink2:#cdd1dc;--muted:#9aa0af;--line:#333846;--bg:#14161c;--card:#1d2029;--blue-l:#17304d;--ok:#4cc79c;--warn:#e6a23c;--bad:#ff7b6b;color-scheme:dark}
+[data-theme=dark] .topbar{background:#0e1015;color:#fff}
+[data-theme=dark] :is(.btn:not(.pri),.stat,table.list,.empty,.fld,label.f>input,label.f>select,label.f>textarea,.it input,.pay input,.pay select,.cat-row input,.xin,.mbox){background:var(--card);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(table.list th,table.list tbody tr:hover,.paysum){background:#252936}
+[data-theme=dark] table.list td{border-color:var(--line)}
+.xin{padding:7px 9px;border:1px solid #cdd2db;border-radius:6px;background:#fff;max-width:100%}
+.xrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.spark{display:flex;align-items:flex-end;gap:4px;height:90px}.spark i{flex:1;background:var(--blue);min-height:2px;border-radius:3px 3px 0 0}
+.mask{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.mbox{background:#fff;border-radius:10px;padding:20px;width:360px;max-width:100%;white-space:pre-line}.mbox input{width:100%;margin:12px 0}
+.topbar{flex-wrap:wrap}.topbar nav{flex-wrap:wrap}
 </style>
 </head>
 <body class="locked">
@@ -229,6 +241,9 @@ body.locked .topbar,body.locked main{display:none}
     <button data-view="library" class="on">Invoices</button>
     <button data-view="editor">Editor</button>
     <button data-view="clients">Clients</button>
+    <button data-view="crm">CRM</button>
+    <button data-view="stock">Inventory</button>
+    <button data-view="recurring">Monthly</button>
     <button data-view="expenses">Expenses</button>
     <button data-view="capital">Capital</button>
     <button data-view="assets">Assets</button>
@@ -241,6 +256,7 @@ body.locked .topbar,body.locked main{display:none}
   <div class="grow"></div>
   <div class="chips" id="chips"></div>
   <span class="who" id="who"></span>
+  <button class="lo" id="themeBtn">Dark mode</button>
   <button class="lo" id="logout">Log out</button>
 </header>
 
@@ -498,12 +514,16 @@ body.locked .topbar,body.locked main{display:none}
 </section>
 
 <!-- ================= DASHBOARD ================= -->
+<section class="view" id="view-crm"><div class="toolbar"><h2>Customer management</h2></div><div id="crmHost"></div></section>
+<section class="view" id="view-stock"><div class="toolbar"><h2>Inventory and stock</h2></div><div id="stockHost"></div></section>
+<section class="view" id="view-recurring"><div class="toolbar"><h2>Monthly invoicing</h2></div><div id="recurringHost"></div></section>
 <section class="view" id="view-dashboard">
   <div class="toolbar">
     <h2>Dashboard</h2><div class="grow"></div>
     <select id="dPeriod" class="fld"><option value="all">All time</option><option value="month">This month</option><option value="last">Last month</option><option value="year">This year</option><option value="custom">Custom dates…</option></select>
     <input type="date" id="dFrom" class="fld" style="display:none"><input type="date" id="dTo" class="fld" style="display:none">
   </div>
+  <div id="liveBox"></div>
   <div class="stats" id="dStats"></div>
   <div class="dgrid">
     <div class="card"><h3>Money in vs money out, by month</h3><div class="legend"><span><i style="background:#2fa57f"></i>Revenue received (excl. VAT)</span><span><i style="background:#e08a2c"></i>Expenses</span></div><div id="dMonths"></div></div>
@@ -841,7 +861,7 @@ function duplicate(src){
 }
 $("#btnDup").onclick=()=>{flushNow();duplicate(cur)};
 async function removeInvoice(id){
-  const i=invoices[id]; if(!confirm(`Delete ${i.ref}${i.client?" ("+i.client+")":""} from this browser?`))return;
+  const i=invoices[id]; if(!await askDelete(`Delete ${i.ref}${i.client?" ("+i.client+")":""} from this browser?`))return;
   const alsoGh=ghReady()&&meta[id]?.gh&&confirm("Also delete it from GitHub?\n\nOK = delete from GitHub too\nCancel = keep the GitHub copy");
   if(alsoGh){try{await ghDelete(i)}catch(e){toast("GitHub: "+e.message,"err")}}
   delete invoices[id];delete meta[id];persist();renderLibrary();
@@ -898,7 +918,7 @@ function renderItemRows(){
     row.querySelector(".t").textContent=money((+it.q||0)*(+it.days||0)*(+it.p||0));
     changed();
   });
-  $$("[data-rm]").forEach(b=>b.onclick=()=>{cur.items.splice(+b.dataset.rm,1);if(!cur.items.length)cur.items.push({d:"",q:1,days:1,p:0});renderItemRows();changed()});
+  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!await askDelete("Remove this line item?"))return;cur.items.splice(+b.dataset.rm,1);if(!cur.items.length)cur.items.push({d:"",q:1,days:1,p:0});renderItemRows();changed()});
   daysHint();
 }
 $("#btnAddItem").onclick=()=>{cur.items.push({d:"",q:1,days:eventDays(cur)||1,p:0});renderItemRows();changed();const r=$$("#itemRows .it").pop();r&&r.querySelector("input").focus()};
@@ -917,7 +937,7 @@ function renderPayRows(){
     const row=inp.closest(".pay"),p=cur.payments[+row.dataset.k],f=inp.dataset.p;
     p[f]=f==="a"?(inp.value===""?"":+inp.value):inp.value; changed()};
     inp.addEventListener("input",h);inp.addEventListener("change",h)});
-  $$("[data-rmp]").forEach(b=>b.onclick=()=>{cur.payments.splice(+b.dataset.rmp,1);renderPayRows();changed()});
+  $$("[data-rmp]").forEach(b=>b.onclick=async()=>{if(!await askDelete("Remove this payment?"))return;cur.payments.splice(+b.dataset.rmp,1);renderPayRows();changed()});
   $$("[data-rcpt]").forEach(b=>b.onclick=()=>{flushNow();printReceipt(cur,+b.dataset.rcpt)});
   $("#btnAddPay").textContent=cur.payments.length?"+ Add another payment":"+ Add down payment";
 }
@@ -1013,6 +1033,7 @@ async function importFiles(files){
         const ex=invoices[inv.id];
         if(!ex){invoices[inv.id]=inv;added++}else if((inv.updated||0)>(ex.updated||0)){invoices[inv.id]=inv;updated++}else skipped++;
       }
+      for(const [k,st] of [["stock",stockStore],["crm",crmStore],["recurring",recStore]])if(Array.isArray(data[k]))st.merge({[k]:data[k],deleted:data[k+"_deleted"]||{}});
       if(Array.isArray(data.clients))clientStore.merge({clients:data.clients,deleted:data.clients_deleted||{}});
       if(Array.isArray(data.catalog))catalogStore.merge({catalog:data.catalog,deleted:data.catalog_deleted||{}});
       if(Array.isArray(data.capital))capitalStore.merge({capital:data.capital,deleted:data.capital_deleted||data.deleted||{}});
@@ -1025,7 +1046,7 @@ async function importFiles(files){
 }
 $("#btnExport").onclick=()=>{
   const s=JSON.parse(JSON.stringify(settings));s.gh.token="";
-  download("stereo1-backup-"+todayISO()+".json",JSON.stringify({exported:new Date().toISOString(),settings:s,invoices:Object.values(invoices),expenses:Object.values(expenses),deleted:expDel,clients:clientStore.all(),clients_deleted:clientStore.del,catalog:catalogStore.all(),catalog_deleted:catalogStore.del,capital:capitalStore.all(),capital_deleted:capitalStore.del,assets:assetStore.all(),assets_deleted:assetStore.del,liab:liabStore.all(),liab_deleted:liabStore.del,pay:payStore.all(),pay_deleted:payStore.del},null,2));
+  download("stereo1-backup-"+todayISO()+".json",JSON.stringify({exported:new Date().toISOString(),settings:s,invoices:Object.values(invoices),expenses:Object.values(expenses),deleted:expDel,stock:stockStore.all(),stock_deleted:stockStore.del,crm:crmStore.all(),crm_deleted:crmStore.del,recurring:recStore.all(),recurring_deleted:recStore.del,clients:clientStore.all(),clients_deleted:clientStore.del,catalog:catalogStore.all(),catalog_deleted:catalogStore.del,capital:capitalStore.all(),capital_deleted:capitalStore.del,assets:assetStore.all(),assets_deleted:assetStore.del,liab:liabStore.all(),liab_deleted:liabStore.del,pay:payStore.all(),pay_deleted:payStore.del},null,2));
 };
 
 /* ================= GitHub ================= */
@@ -1079,6 +1100,7 @@ async function ghSyncAll(){
   await ghPushStore(assetStore,ghFolderPath()+"_assets.json","Update assets");
   await ghPushStore(liabStore,ghFolderPath()+"_liab.json","Update liabilities");
   await ghPushStore(payStore,ghFolderPath()+"_pay.json","Update payroll");
+  for(const [n,st] of extraStores())await ghPushStore(st,ghFolderPath()+n,"Update "+n);
   persist();return {pulled,pushed};
 }
 $("#btnSync").onclick=async()=>{
@@ -1132,7 +1154,7 @@ async function syncExp(){
   if(folderHandle){
     try{
       await saveFolderExp();
-      for(const [store,name] of [[clientStore,"_clients.json"],[catalogStore,"_catalog.json"],[capitalStore,"_capital.json"],[assetStore,"_assets.json"],[liabStore,"_liab.json"],[payStore,"_pay.json"]]){
+      for(const [store,name] of [[clientStore,"_clients.json"],[catalogStore,"_catalog.json"],[capitalStore,"_capital.json"],[assetStore,"_assets.json"],[liabStore,"_liab.json"],[payStore,"_pay.json"],...extraStores().map(([n,st])=>[st,n])]){
         const fh=await folderHandle.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(store.json());await w.close();
       }
     }catch(e){toast("PC folder: "+e.message,"err")}
@@ -1188,8 +1210,8 @@ function renderExpenses(){
     $("#eDate").value=e.date||"";$("#eCat").value=e.cat;$("#eAmt").value=e.amt;$("#eDesc").value=e.desc||"";$("#ePayee").value=e.payee||"";$("#eInv").value=invoices[e.inv]?e.inv:"";
     $("#eTitle").textContent="Edit expense";$("#eSave").textContent="Save changes";$("#eCancel").style.display="";payeeLbl();scrollTo(0,0);
   });
-  $$("[data-xd]").forEach(b=>b.onclick=()=>{
-    const e=expenses[b.dataset.xd];if(!confirm(`Delete this expense?\n\n${e.cat} – UGX ${money(e.amt)}${e.desc?" – "+e.desc:""}`))return;
+  $$("[data-xd]").forEach(b=>b.onclick=async()=>{
+    const e=expenses[b.dataset.xd];if(!await askDelete(`Delete this expense?\n\n${e.cat} – UGX ${money(e.amt)}${e.desc?" – "+e.desc:""}`))return;
     delete expenses[e.id];expDel[e.id]=Date.now();persistExp();syncExp();
     if(editingExp===e.id)resetExpForm();renderExpenses();
   });
@@ -1241,8 +1263,8 @@ function renderClients(){
     $("#cName").value=c.name||"";$("#cContact").value=c.contact||"";$("#cPhone").value=c.phone||"";$("#cAddress").value=c.address||"";$("#cTin").value=c.tin||"";$("#cEmail").value=c.email||"";$("#cNotes").value=c.notes||"";
     $("#cTitle").textContent="Edit client";$("#cSave").textContent="Save changes";$("#cCancel").style.display="";scrollTo(0,0);
   });
-  $$('[data-cd]').forEach(b=>b.onclick=()=>{
-    const c=clientStore.get(b.dataset.cd);if(!confirm(`Delete client ${c.name}?\n\nInvoices already issued keep their client name.`))return;
+  $$('[data-cd]').forEach(b=>b.onclick=async()=>{
+    const c=clientStore.get(b.dataset.cd);if(!await askDelete(`Delete client ${c.name}?\n\nInvoices already issued keep their client name.`))return;
     clientStore.remove(c.id);if(editingClient===c.id)resetClientForm();syncExp();renderClients();fillClientList();
   });
 }
@@ -1269,7 +1291,7 @@ function fillCatalog(){
   if(host){
     host.innerHTML=all.length?all.map(c=>`<div class="cat-row" data-id="${c.id}"><input value="${esc(c.d)}" data-cf="d" placeholder="item"><input value="${esc(c.u||"")}" data-cf="u" placeholder="unit"><input type="number" min="0" step="any" value="${c.p||""}" data-cf="p" placeholder="price (UGX)"><button class="btn sm" data-csave="${c.id}">Save</button><button class="xbtn" data-cx="${c.id}" title="Remove" aria-label="Remove">×</button></div>`).join(""):`<div class="note" style="padding:4px 0">No price-list items yet — add your standard sound, lighting and staging items below.</div>`;
     $$('[data-csave]').forEach(b=>b.onclick=()=>{const row=b.closest(".cat-row"),c=catalogStore.get(b.dataset.csave);c.d=row.querySelector('[data-cf="d"]').value.trim();c.u=row.querySelector('[data-cf="u"]').value.trim();c.p=+row.querySelector('[data-cf="p"]').value||0;c.updated=Date.now();catalogStore.put(c);syncExp();fillCatalog();toast("Price list updated")});
-    $$('[data-cx]').forEach(b=>b.onclick=()=>{if(!confirm("Remove this item from the price list?"))return;catalogStore.remove(b.dataset.cx);syncExp();fillCatalog()});
+    $$('[data-cx]').forEach(b=>b.onclick=async()=>{if(!await askDelete("Remove this item from the price list?"))return;catalogStore.remove(b.dataset.cx);syncExp();fillCatalog()});
   }
   fillCatPick();
 }
@@ -1529,7 +1551,7 @@ function renderCapital(){
   $$("[data-kp]").forEach(b=>b.onclick=()=>printCapDoc(b.dataset.kp));
   $$("[data-ke]").forEach(b=>b.onclick=()=>{const e=capitalStore.get(b.dataset.ke);editingCap=e.id;$("#kDate").value=e.date||"";$("#kKind").value=e.kind;$("#kAmt").value=e.amt;$("#kOwner").value=e.owner||"";$("#kForm").value=e.form;$("#kRef").value=e.ref||"";
     $("#kTitle").textContent="Edit entry";$("#kSave").textContent="Save changes";$("#kCancel").style.display="";scrollTo(0,0)});
-  $$("[data-kd]").forEach(b=>b.onclick=()=>{const e=capitalStore.get(b.dataset.kd);if(!confirm(`Delete this entry?\n\n${KIND[e.kind]} – ${e.owner} – UGX ${money(e.amt)}${e.r?"\n(Receipt "+e.r+" was already issued.)":""}`))return;
+  $$("[data-kd]").forEach(b=>b.onclick=async()=>{const e=capitalStore.get(b.dataset.kd);if(!await askDelete(`Delete this entry?\n\n${KIND[e.kind]} – ${e.owner} – UGX ${money(e.amt)}${e.r?"\n(Receipt "+e.r+" was already issued.)":""}`))return;
     capitalStore.remove(e.id);if(editingCap===e.id)resetCapForm();syncExp();renderCapital()});
 }
 ["#kFilter","#kFrom","#kTo"].forEach(id=>{$(id).addEventListener("input",renderCapital);$(id).addEventListener("change",renderCapital)});
@@ -1603,7 +1625,7 @@ function renderAssets(){
   $$("[data-ad]").forEach(b=>b.onclick=()=>{const a=assetStore.get(b.dataset.ad),dt=prompt("Disposal / sale date (YYYY-MM-DD)",t);if(!dt||!/^\d{4}-\d\d-\d\d$/.test(dt))return;const p=prompt("Sale proceeds in UGX (0 if scrapped or lost)","0");if(p===null)return;
     a.disp={date:dt,proceeds:+p||0};a.updated=Date.now();assetStore.put(a);syncExp();renderAssets()});
   $$("[data-au]").forEach(b=>b.onclick=()=>{const a=assetStore.get(b.dataset.au);a.disp=null;a.updated=Date.now();assetStore.put(a);syncExp();renderAssets()});
-  $$("[data-ax]").forEach(b=>b.onclick=()=>{const a=assetStore.get(b.dataset.ax);if(!confirm(`Delete asset “${a.name}”?${a.src==="credit"?"\nIts supplier bill and payments are removed too.":""}`))return;
+  $$("[data-ax]").forEach(b=>b.onclick=async()=>{const a=assetStore.get(b.dataset.ax);if(!await askDelete(`Delete asset “${a.name}”?${a.src==="credit"?"\nIts supplier bill and payments are removed too.":""}`))return;
     assetStore.remove(a.id);if(liabStore.get("lb_"+a.id))liabStore.remove("lb_"+a.id);syncExp();renderAssets()});
 }
 $("#btnAstCsv").onclick=()=>downloadCsv("fixed-assets-"+todayISO()+".csv",[["Asset","Category","Bought","Cost","Salvage","Life (yrs)","Acquired","Accumulated depreciation","Net book value","Disposed","Proceeds"],...assetStore.all().map(a=>{const d=accDep(a,a.disp?a.disp.date:todayISO());return [a.name,a.cat,a.date,a.cost,a.salv||0,a.life,SRC[a.src],Math.round(d),a.disp?"":Math.round(a.cost-d),a.disp?a.disp.date:"",a.disp?a.disp.proceeds:""]})]);
@@ -1633,7 +1655,7 @@ function renderLiab(){
     l.pays=(l.pays||[]).concat({dt,a});l.updated=Date.now();liabStore.put(l);syncExp();renderLiab()});
   $$("[data-le]").forEach(b=>b.onclick=()=>{const l=liabStore.get(b.dataset.le);editingLiab=l.id;$("#lKind").value=l.kind;$("#lDate").value=l.date;$("#lDue").value=l.due||"";$("#lParty").value=l.party;$("#lDesc").value=l.desc||"";$("#lCat").value=l.cat||BCATS[0];$("#lAmt").value=l.amt;$("#lInv").value=l.inv||"";$("#lRef").value=l.ref||"";
     $("#lTitle").textContent="Edit entry";$("#lSave").textContent="Save changes";$("#lCancel").style.display="";scrollTo(0,0)});
-  $$("[data-lx]").forEach(b=>b.onclick=()=>{const l=liabStore.get(b.dataset.lx);if(!confirm(`Delete this ${LK[l.kind].toLowerCase()} (${l.party}, UGX ${money(l.amt)}) and its payments?`))return;liabStore.remove(l.id);syncExp();renderLiab()});
+  $$("[data-lx]").forEach(b=>b.onclick=async()=>{const l=liabStore.get(b.dataset.lx);if(!await askDelete(`Delete this ${LK[l.kind].toLowerCase()} (${l.party}, UGX ${money(l.amt)}) and its payments?`))return;liabStore.remove(l.id);syncExp();renderLiab()});
 }
 $("#lFilter").addEventListener("change",renderLiab);
 $("#btnLiabCsv").onclick=()=>downloadCsv("liabilities-"+todayISO()+".csv",[["Date","Type","Supplier / lender","Description","Category","Due","Amount","Paid","Balance"],...liabStore.all().map(l=>[l.date,LK[l.kind],l.party,l.desc,l.cat,l.due,l.amt,isRem(l)?l.amt:paidOn(l,"9999-12-31"),isRem(l)?0:l.amt-paidOn(l,"9999-12-31")])]);
@@ -1655,7 +1677,7 @@ function renderPayroll(){const all=payStore.all().sort((a,b)=>(b.date||"").local
   $("#payStats").innerHTML=`<div class="stat"><b>UGX ${money(sumF(all,p=>p.gross))}</b><span>Gross salaries recorded</span></div><div class="stat"><b>UGX ${money(sumF(all,p=>p.paye))}</b><span>PAYE withheld</span></div><div class="stat"><b>UGX ${money(sumF(all,p=>p.nssfEmp+p.nssfEr))}</b><span>NSSF (employee + employer)</span></div><div class="stat"><b>UGX ${money(B.stat)}</b><span>Still to pay over</span><small>Record it under Liabilities</small></div>`;
   $("#payList").innerHTML=all.length?`<table class="list"><thead><tr><th>Date</th><th>Employee</th><th class="num">Gross</th><th class="num">NSSF 5%</th><th class="num">PAYE</th><th class="num">Net pay</th><th class="num">Employer NSSF</th><th></th></tr></thead><tbody>`+all.map(p=>`<tr><td>${fmtDate(p.date)}</td><td><b>${esc(p.name)}</b><div class="where">${esc(p.ref)}</div></td><td class="num">${money(p.gross)}</td><td class="num">${money(p.nssfEmp)}</td><td class="num">${money(p.paye)}</td><td class="num balcell">${money(p.net)}</td><td class="num">${money(p.nssfEr)}</td><td style="white-space:nowrap;text-align:right"><button class="btn sm" data-ys="${p.id}">Payslip</button> <button class="btn sm danger" data-yx="${p.id}">Delete</button></td></tr>`).join("")+`</tbody></table>`:`<div class="empty">No salary payments yet.</div>`;
   $$("[data-ys]").forEach(b=>b.onclick=()=>printDoc(renderPayslip(payStore.get(b.dataset.ys))));
-  $$("[data-yx]").forEach(b=>b.onclick=()=>{const p=payStore.get(b.dataset.yx);if(!confirm(`Delete the salary payment for ${p.name} (${fmtDate(p.date)})?`))return;payStore.remove(p.id);syncExp();renderPayroll()})}
+  $$("[data-yx]").forEach(b=>b.onclick=async()=>{const p=payStore.get(b.dataset.yx);if(!await askDelete(`Delete the salary payment for ${p.name} (${fmtDate(p.date)})?`))return;payStore.remove(p.id);syncExp();renderPayroll()})}
 $("#btnPayCsv").onclick=()=>downloadCsv("payroll-"+todayISO()+".csv",[["Date","Employee","Reference","Gross","NSSF employee","PAYE","Net pay","NSSF employer"],...payStore.all().map(p=>[p.date,p.name,p.ref,p.gross,p.nssfEmp,p.paye,p.net,p.nssfEr])]);
 function renderPayslip(p){const s=settings,from=[`<b>${esc(s.name)}</b>`,...String(s.address).split("\n").filter(Boolean).map(esc),s.tin&&"TIN: "+esc(s.tin)].filter(Boolean).join("<br>");
   return `<div class="p-band"><img src="${logoSrc()}" alt="${esc(s.name)}"><h1>PAYSLIP</h1></div>
@@ -1869,10 +1891,10 @@ $("#btnTestGh").onclick=async()=>{
 function imgToDataURL(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/png",.92))};im.onerror=rej;im.src=r.result};r.readAsDataURL(file)})}
 $("#btnLogo").onclick=()=>$("#fileLogo").click();
 $("#fileLogo").onchange=async e=>{const f=e.target.files[0];if(!f)return;settings.logo=await imgToDataURL(f,1200);saveSettings();fillSettings();e.target.value=""};
-$("#btnLogoReset").onclick=()=>{settings.logo="";saveSettings();fillSettings()};
+$("#btnLogoReset").onclick=async()=>{if(!await askDelete("Remove the custom logo?"))return;settings.logo="";saveSettings();fillSettings()};
 $("#btnStamp").onclick=()=>$("#fileStamp").click();
 $("#fileStamp").onchange=async e=>{const f=e.target.files[0];if(!f)return;settings.stamp=await imgToDataURL(f,500);saveSettings();fillSettings();e.target.value=""};
-$("#btnStampClear").onclick=()=>{settings.stamp="";saveSettings();fillSettings()};
+$("#btnStampClear").onclick=async()=>{if(!await askDelete("Remove the stamp?"))return;settings.stamp="";saveSettings();fillSettings()};
 
 /* ---------- users & passwords ---------- */
 function renderUsers(){
@@ -1884,10 +1906,10 @@ function renderUsers(){
     if(inp.value.length<3){toast("Use at least 3 characters","err");return}
     u.h=await sha256(inp.value);saveUsers();inp.value="";toast("Password updated for "+u.u);
   });
-  $$('[data-ux]').forEach(b=>b.onclick=()=>{
+  $$('[data-ux]').forEach(b=>b.onclick=async()=>{
     const i=+b.dataset.ux,u=USERS[i];
     if(u.role==="admin"&&USERS.filter(x=>x.role==="admin").length<=1){toast("Keep at least one admin account","err");return}
-    if(!confirm("Remove user "+u.u+"?"))return;
+    if(!await askDelete("Remove user "+u.u+"?"))return;
     USERS.splice(i,1);saveUsers();renderUsers();toast("User removed");
   });
 }
@@ -1943,6 +1965,98 @@ $("#lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 $("#lu").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lp").focus()});
 $("#logout").onclick=doLogout;
 $("#loginLogo").src=LOGO;
+
+
+/* ================= delete password ================= */
+const DEL_32c66e9406f9f847a7c2360bfde2e579d7e2344a23b1a5b88568eeb476b395e5="32c66e9406f9f847a7c2360bfde2e579d7e2344a23b1a5b88568eeb476b395e5";
+function askDelete(msg){return new Promise(done=>{
+  const m=document.createElement("div");m.className="mask";
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><b>${esc(msg)}</b><input type="password" class="xin" placeholder="Delete password" autocomplete="off"><button class="btn pri">Delete</button> <button class="btn">Cancel</button></div>`;
+  document.body.append(m);const inp=m.querySelector("input"),[ok,no]=m.querySelectorAll("button");
+  const end=v=>{m.remove();done(v)};
+  const go=async()=>{if(await sha256(inp.value)===DEL_32c66e9406f9f847a7c2360bfde2e579d7e2344a23b1a5b88568eeb476b395e5)end(true);else{toast("Wrong delete password","err");inp.value="";inp.focus()}};
+  ok.onclick=go;no.onclick=()=>end(false);inp.onkeydown=e=>{if(e.key==="Enter")go();if(e.key==="Escape")end(false)};inp.focus();
+})}
+
+/* ================= theme ================= */
+function setTheme(t){document.documentElement.dataset.theme=t;LS.set("s1_theme",t);$("#themeBtn").textContent=t==="dark"?"Light mode":"Dark mode"}
+$("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+setTheme(LS.get("s1_theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+
+const stockStore=makeStore("s1_stock","stock"),crmStore=makeStore("s1_crm","crm"),recStore=makeStore("s1_recurring","recurring");
+function extraStores(){return [["_stock.json",stockStore],["_crm.json",crmStore],["_recurring.json",recStore]]}
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const table=(h,rows,empty)=>rows.length?`<div style="overflow-x:auto"><table class="list"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`:`<div class="empty">${empty}</div>`;
+const opts=(a,f)=>a.map(x=>`<option value="${x.id}">${esc(f(x))}</option>`).join("");
+const save=(st,o)=>{o.updated=Date.now();st.put(o);syncExp()};
+const delBtns=(st,label,view)=>$$(`[data-del="${view}"]`).forEach(b=>b.onclick=async()=>{if(!await askDelete(label))return;st.remove(b.dataset.id);syncExp();renderExtra(view)});
+
+/* ================= inventory ================= */
+const owned=i=>(i.moves||[]).reduce((s,m)=>s+(m.type==="in"?m.q:m.type==="loss"?-m.q:0),0);
+const outQty=i=>(i.moves||[]).reduce((s,m)=>s+(m.type==="out"?m.q:m.type==="return"?-m.q:0),0);
+const isLow=i=>owned(i)-outQty(i)<=i.min;
+function renderStock(){
+  const L=stockStore.all().sort((a,b)=>a.name.localeCompare(b.name));
+  $("#stockHost").innerHTML=`<div class="xrow"><input class="xin" id="sName" placeholder="Item name"><input class="xin" id="sQty" type="number" min="0" placeholder="Opening quantity"><input class="xin" id="sMin" type="number" min="0" placeholder="Low-stock level"><button class="btn pri" id="sAdd">Add item</button></div>
+  <div class="xrow"><select class="xin" id="mItem">${opts(L,i=>i.name)}</select><select class="xin" id="mType"><option value="out">Issue to event</option><option value="return">Return from event</option><option value="in">Receive stock</option><option value="loss">Damaged or lost</option></select><input class="xin" id="mQty" type="number" min="1" placeholder="Quantity"><input class="xin" id="mNote" placeholder="Event or note"><button class="btn" id="mAdd">Record movement</button></div>`
+  +table(["Item","Owned","Out","Available","Last movement",""],L.map(i=>{const m=(i.moves||[]).at(-1);return `<tr><td><b>${esc(i.name)}</b></td><td>${owned(i)}</td><td>${outQty(i)}</td><td style="${isLow(i)?"color:var(--bad);font-weight:700":""}">${owned(i)-outQty(i)}${isLow(i)?" (low)":""}</td><td>${m?esc([fmtDate(m.dt),m.type,m.q,m.note].join(" ")):""}</td><td><button class="btn sm danger" data-del="stock" data-id="${i.id}">Delete</button></td></tr>`}),"Add your first item above.");
+  $("#sAdd").onclick=()=>{const name=$("#sName").value.trim(),q=Math.max(0,+$("#sQty").value||0);if(!name)return toast("Enter an item name","err");save(stockStore,{id:uid("st_"),name,min:+$("#sMin").value||0,moves:q?[{dt:todayISO(),type:"in",q,note:"Opening"}]:[]});renderStock()};
+  $("#mAdd").onclick=()=>{const i=stockStore.get($("#mItem").value),type=$("#mType").value,q=+$("#mQty").value;if(!i||!(q>0))return toast("Choose an item and a quantity","err");
+    const max=type==="return"?outQty(i):type==="in"?Infinity:owned(i)-outQty(i);if(q>max)return toast("Only "+max+" can be recorded","err");
+    i.moves=(i.moves||[]).concat({dt:todayISO(),type,q,note:$("#mNote").value.trim()});save(stockStore,i);renderStock()};
+  delBtns(stockStore,"Delete this stock item and its history?","stock");
+}
+
+/* ================= CRM ================= */
+const STAGES=["Lead","Quoted","Won","Repeat client","Lost"];
+function renderCrm(){
+  const C=clientStore.all().sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  $("#crmHost").innerHTML=`<div class="xrow"><select class="xin" id="rC">${opts(C,c=>c.name)}</select><select class="xin" id="rS">${STAGES.map(x=>`<option>${x}</option>`).join("")}</select><label>Follow up <input class="xin" type="date" id="rN"></label><input class="xin" id="rT" placeholder="Call, meeting or note" style="flex:1"><button class="btn pri" id="rAdd">Save update</button></div>`
+  +table(["Client","Stage","Follow up","Billed (UGX)","Outstanding","History"],C.map(c=>{const r=crmStore.get(c.id)||{},billed=Object.values(invoices).filter(i=>i.type==="tax"&&(i.client||"").toLowerCase()===(c.name||"").toLowerCase()).reduce((s,i)=>s+calc(i).due,0);
+    return `<tr><td><b>${esc(c.name)}</b><div class="where">${esc(c.phone||"")}</div></td><td>${esc(r.stage||"Lead")}</td><td style="${r.next&&r.next<=todayISO()?"color:var(--bad)":""}">${r.next?fmtDate(r.next):""}</td><td>${money(billed)}</td><td>${money(clientOutstanding(c))}</td><td>${(r.log||[]).slice(-3).reverse().map(l=>`<div>${fmtDate(l.dt)}: ${esc(l.txt)}</div>`).join("")}</td></tr>`}),"Add clients in the Clients tab first.");
+  const load=()=>{const r=crmStore.get($("#rC").value)||{};$("#rS").value=r.stage||"Lead";$("#rN").value=r.next||""};$("#rC").onchange=load;load();
+  $("#rAdd").onclick=()=>{const id=$("#rC").value;if(!id)return toast("Add a client first","err");const r=crmStore.get(id)||{id,log:[]},txt=$("#rT").value.trim();r.stage=$("#rS").value;r.next=$("#rN").value;if(txt)r.log=(r.log||[]).concat({dt:todayISO(),txt});save(crmStore,r);renderCrm()};
+}
+
+/* ================= monthly invoicing ================= */
+const nextMonth=(iso,day)=>{const [y,m]=iso.split("-").map(Number),d=new Date(y,m,1),last=new Date(y,m+1,0).getDate();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(Math.min(day,last)).padStart(2,"0")};
+function runRecurring(){
+  let made=0;
+  for(const r of recStore.all()){let moved=false;
+    while(r.on&&r.next<=todayISO()){const id="inv_"+r.id+"_"+r.next;
+      if(!invoices[id]){const v=newInvoice(),due=new Date(r.next+"T12:00:00");due.setDate(due.getDate()+7);
+        Object.assign(v,JSON.parse(JSON.stringify(r.tpl)),{id,date:r.next,ref:makeRef("proforma",r.next,settings.nextNo-1),dueDate:due.toISOString().slice(0,10)});invoices[id]=v;made++}
+      r.next=nextMonth(r.next,r.day);moved=true}
+    if(moved){r.updated=Date.now();recStore.put(r)}
+  }
+  if(made){persist();syncExp();toast(made+" monthly invoice draft(s) created");renderLibrary()}
+}
+function renderRecurring(){
+  const inv=Object.values(invoices).filter(i=>i.client&&i.type!=="credit").sort((a,b)=>b.updated-a.updated);
+  $("#recurringHost").innerHTML=`<p class="note">Pick an existing invoice to repeat every month. Drafts are created when the app is open (missed months are caught up). Check each one, then issue and send it.</p><div class="xrow"><select class="xin" id="qI">${opts(inv,invLabel)}</select><label>First date <input class="xin" type="date" id="qD" value="${todayISO()}"></label><button class="btn pri" id="qAdd">Repeat monthly</button></div>`
+  +table(["Client","Event or service","Amount (UGX)","Next date","Status",""],recStore.all().map(r=>`<tr><td><b>${esc(r.tpl.client)}</b></td><td>${esc(r.tpl.event)}</td><td>${money(calc(r.tpl).due)}</td><td>${fmtDate(r.next)}</td><td><button class="btn sm" data-tog="${r.id}">${r.on?"Active (pause)":"Paused (resume)"}</button></td><td><button class="btn sm danger" data-del="recurring" data-id="${r.id}">Delete</button></td></tr>`),"No monthly invoices set up yet.");
+  $("#qAdd").onclick=()=>{const v=invoices[$("#qI").value],next=$("#qD").value;if(!v||!next)return toast("Choose an invoice and a date","err");
+    const tpl={};for(const k of ["client","address","contact","event","venue","items","discount","vat","vatRate","terms","notes"])tpl[k]=v[k];
+    save(recStore,{id:uid("rc_"),tpl:JSON.parse(JSON.stringify(tpl)),next,day:+next.slice(8),on:true});runRecurring();renderRecurring()};
+  $$("[data-tog]").forEach(b=>b.onclick=()=>{const r=recStore.get(b.dataset.tog);r.on=!r.on;save(recStore,r);runRecurring();renderRecurring()});
+  delBtns(recStore,"Delete this monthly schedule?","recurring");
+}
+
+/* ================= live analytics ================= */
+function renderLive(){
+  const V=Object.values(invoices),t=todayISO(),pays=V.flatMap(i=>i.payments||[]);
+  const open=V.filter(i=>i.type==="tax"&&calc(i).bal>0);
+  const days=[...Array(14)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-13+k);const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return [iso,pays.filter(p=>(p.dt||p.date||p.d)===iso).reduce((s,p)=>s+(+p.a||0),0)]});
+  const max=Math.max(1,...days.map(d=>d[1]));
+  const k=[["UGX "+money(open.reduce((s,i)=>s+calc(i).bal,0)),"Outstanding on tax invoices"],[open.filter(i=>i.dueDate&&i.dueDate<t).length,"Overdue invoices"],[stockStore.all().filter(isLow).length,"Low-stock items"],[crmStore.all().filter(r=>clientStore.get(r.id)&&r.next&&r.next<=t).length,"Follow-ups due"],[recStore.all().filter(r=>r.on).length,"Active monthly schedules"]];
+  $("#liveBox").innerHTML=`<div class="stats">${k.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="card" style="margin-bottom:16px"><h3>Payments received, last 14 days (live)</h3><div class="spark">${days.map(([d,v])=>`<i style="height:${v/max*100}%" title="${fmtDate(d)}: UGX ${money(v)}"></i>`).join("")}</div></div>`;
+}
+function renderExtra(v){({stock:renderStock,crm:renderCrm,recurring:renderRecurring,dashboard:renderLive})[v]?.()}
+const baseShow=show;show=v=>{baseShow(v);const on=$(".view.on");if(on)renderExtra(on.id.slice(5))};
+const baseApply=applySession;applySession=()=>{baseApply();if(session)runRecurring()};
+const liveTick=()=>{if(session&&$("#view-dashboard").classList.contains("on")){renderDashboard();renderLive()}};
+addEventListener("storage",e=>{if(e.key==="s1_invoices"){invoices=LS.get("s1_invoices",{});meta=LS.get("s1_meta",{});liveTick()}});
+setInterval(liveTick,15000);setInterval(()=>{if(session)runRecurring()},3600000);
 
 /* ================= boot ================= */
 (async()=>{

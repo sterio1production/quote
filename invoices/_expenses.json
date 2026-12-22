@@ -169,6 +169,26 @@
       "amt": 70000,
       "inv": "inv_mxp645a3mnz",
       "updated": 1797926070240
+    },
+    {
+      "id": "exp_mxyes3enqyv",
+      "date": "2026-12-19",
+      "cat": "Labor / crew",
+      "desc": "DJ",
+      "payee": "",
+      "amt": 70000,
+      "inv": "inv_mxp645a3mnz",
+      "updated": 1797926102591
+    },
+    {
+      "id": "exp_mxyeuh2n95v",
+      "date": "2026-12-19",
+      "cat": "Repairs & maintenance",
+      "desc": "Amplifire and woofer",
+      "payee": "",
+      "amt": 20000,
+      "inv": "",
+      "updated": 1797926213616
     }
   ],
   "deleted": {

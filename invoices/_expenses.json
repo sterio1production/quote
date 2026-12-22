@@ -159,6 +159,16 @@
       "amt": 50000,
       "inv": "inv_mxp645a3mnz",
       "updated": 1797760708465
+    },
+    {
+      "id": "exp_mxyereg02o8",
+      "date": "2026-12-19",
+      "cat": "Transport",
+      "desc": "Transport",
+      "payee": "",
+      "amt": 70000,
+      "inv": "inv_mxp645a3mnz",
+      "updated": 1797926070240
     }
   ],
   "deleted": {

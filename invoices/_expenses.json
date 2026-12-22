@@ -189,6 +189,16 @@
       "amt": 20000,
       "inv": "",
       "updated": 1797926213616
+    },
+    {
+      "id": "exp_mxyex7hbeov",
+      "date": "2026-12-19",
+      "cat": "Labor / crew",
+      "desc": "TEAM",
+      "payee": "",
+      "amt": 50000,
+      "inv": "inv_mxp645a3mnz",
+      "updated": 1797926341151
     }
   ],
   "deleted": {

@@ -1,0 +1,33 @@
+{
+  "crm": [
+    {
+      "id": "cli_mxp68nlez2m",
+      "log": [],
+      "stage": "Won",
+      "next": "2026-12-19",
+      "updated": 1797864990296
+    },
+    {
+      "id": "cli_mxixtepkou1",
+      "log": [],
+      "stage": "Quoted",
+      "next": "",
+      "updated": 1798128442270
+    },
+    {
+      "id": "cli_mxixsmib6z2",
+      "log": [],
+      "stage": "Quoted",
+      "next": "",
+      "updated": 1798128455869
+    },
+    {
+      "id": "cli_mwgddk9egh1",
+      "log": [],
+      "stage": "Won",
+      "next": "",
+      "updated": 1798128478622
+    }
+  ],
+  "deleted": {}
+}

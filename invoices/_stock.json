@@ -1,0 +1,89 @@
+{
+  "stock": [
+    {
+      "id": "st_my1rajbio09",
+      "name": "12\" NEXO SPEAKERS",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 8,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128516942
+    },
+    {
+      "id": "st_my1ray9xfif",
+      "name": "18\" ARDMARK SINGLE BASS",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 4,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128536325
+    },
+    {
+      "id": "st_my1rbjmtjqm",
+      "name": "CORDLESS MIC DUAL",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 1,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128564005
+    },
+    {
+      "id": "st_my1rc6pa3t0",
+      "name": "SPEAKER STANDS",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 8,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128593902
+    },
+    {
+      "id": "st_my1rctn9qiq",
+      "name": "SPEAKER CABLES 15M",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 6,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128623637
+    },
+    {
+      "id": "st_my1rd4aeixg",
+      "name": "SPEAKER CABLES 20M",
+      "min": 0,
+      "moves": [
+        {
+          "dt": "2026-12-24",
+          "type": "in",
+          "q": 4,
+          "note": "Opening"
+        }
+      ],
+      "updated": 1798128637430
+    }
+  ],
+  "deleted": {}
+}
